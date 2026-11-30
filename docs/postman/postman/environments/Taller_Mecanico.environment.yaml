@@ -1,0 +1,8 @@
+name: Taller_Mecanico
+values:
+  - key: baseUrl
+    value: ''
+  - key: adminToken
+    value: ''
+  - key: mechanicToken
+    value: ''
