@@ -1,10 +1,14 @@
-import { Request, Response } from "express";
+import { Request, Response } from 'express';
 import * as serviceOrderService from '../services/serviceOrder.service';
-import { AuthRequest } from "../middlewares/auth.middleware";
+import { AuthRequest } from '../middlewares/auth.middleware';
 
-export async function getallServiceOrders(req: Request, res: Response) {
-  res.status(200).json(await serviceOrderService.listServiceOrders());
+export async function getAllServiceOrders(req: Request, res: Response) {
+  const { items, total } = await serviceOrderService.listServiceOrders(res.locals.query);
+  res.set('X-Total-Count', String(total)).status(200).json(items);
 }
+
+// Alias para mantener compatibilidad con el import actual en serviceOrder.routes.ts
+export const getallServiceOrders = getAllServiceOrders;
 
 export async function getServiceOrderById(req: Request, res: Response) {
   res.status(200).json(await serviceOrderService.findServiceOrderById(Number(req.params.id)));

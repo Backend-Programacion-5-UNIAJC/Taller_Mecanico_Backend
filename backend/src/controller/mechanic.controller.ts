@@ -2,7 +2,8 @@ import { Request, Response } from 'express';
 import * as mechanicService from '../services/mechanic.service';
 
 export async function getAllMechanics(req: Request, res: Response) {
-  res.status(200).json(await mechanicService.listMechanics());
+  const { items, total } = await mechanicService.listMechanics(res.locals.query);
+  res.set('X-Total-Count', String(total)).status(200).json(items);
 }
 
 export async function getMechanicById(req: Request, res: Response) {
