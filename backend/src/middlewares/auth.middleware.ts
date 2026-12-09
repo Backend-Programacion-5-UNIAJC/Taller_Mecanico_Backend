@@ -30,7 +30,7 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   }
 }
 
-// Autorizacion por rol: que puedes hacer? Rol que no esta en la lista -> 403
+// Autorizacion por rol: Rol que no esta en la lista -> 403
 export function requireRole(...roles: Role[]) {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!req.user) {

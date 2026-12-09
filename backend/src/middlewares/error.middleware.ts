@@ -4,12 +4,12 @@ import { AppError } from '../errors/app-error';
 import { ZodError } from 'zod';
 
 // Ruta que no existe: se convierte en un error mas, con el mismo formato.
-export function notFoundMiddleware(req: Request, res: Response, next: NextFunction) {
+export function notFoundMiddleware(req: Request, _res: Response, next: NextFunction) {
   next(new AppError(404, `No existe la ruta ${req.method} ${req.originalUrl}`, 'ROUTE_NOT_FOUND'));
 }
 
 // Middleware de errores: Express lo reconoce porque tiene CUATRO parametros.
-// Debe montarse al FINAL de index.ts, despues de todas las rutas.
+// Debe montarse al FINAL de la cadena de middlewares, despues de todas las rutas.
 export function errorMiddleware(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   // 1. Errores esperados de nuestra API (400, 401, 403, 404, 409)
   if (err instanceof AppError) {
@@ -79,7 +79,7 @@ export function errorMiddleware(err: unknown, _req: Request, res: Response, _nex
     }
   }
 
-  // 5. La base de datos no responde (al arrancar, o se cayo la conexion: P1001, P1002, P1017)
+  // 5. La base de datos no responde (P1001, P1002, P1017)
   const sinBase = ['P1001', 'P1002', 'P1017'];
   if (
     err instanceof Prisma.PrismaClientInitializationError ||
@@ -97,7 +97,7 @@ export function errorMiddleware(err: unknown, _req: Request, res: Response, _nex
   // 6. Inesperado: el detalle completo va al log del servidor, nunca al cliente en produccion.
   console.error(err);
   const isDev = process.env.NODE_ENV !== 'production';
-  res.status(500).json({
+  return res.status(500).json({
     error: {
       code: 'INTERNAL_ERROR',
       message: 'Error interno del servidor',
