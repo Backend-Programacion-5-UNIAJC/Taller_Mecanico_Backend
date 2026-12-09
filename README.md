@@ -25,18 +25,61 @@
 - Jest y Supertest para pruebas unitarias y de integración
 - Swagger UI en `/api-docs` y Docker / Docker Compose
 
-## Cómo encenderlo 
-
+## Cómo probar el proyecto
+ 
+### Primera vez (solo una vez)
+ 
 ```bash
-git clone <https://github.com/Backend-Programacion-5-UNIAJC/Taller_Mecanico_Backend.git>
+git clone https://github.com/Backend-Programacion-5-UNIAJC/Taller_Mecanico_Backend.git
 cd Taller_Mecanico_Backend/backend
 npm install
 cp .env.example .env
+```
+ 
+Edita `backend/.env` con tus datos (ver la tabla de variables más abajo). Luego levanta la base de datos y prepárala:
+ 
+```bash
+docker compose up -d
 npx prisma migrate deploy
 npm run seed
-npm run build
-npm run start:dev
 ```
+ 
+### Cada vez que quieras probar
+ 
+Se necesitan **tres pasos**. Los dos últimos dejan una terminal ocupada, así que usa una terminal para cada uno.
+ 
+**1. Base de datos** (desde `backend/`)
+ 
+```bash
+docker compose up -d
+```
+ 
+**2. Backend** (terminal 1, desde `backend/`)
+ 
+```bash
+npm run dev
+```
+ 
+Cuando funcione verás `Servidor corriendo en http://localhost:3000`. También puedes comprobarlo en `http://localhost:3000/health`, que debe responder `{"status":"ok"}`.
+ 
+**3. Frontend** (terminal 2, desde la carpeta principal que contiene `backend/` y `frontend/`)
+ 
+```bash
+npx serve frontend -l 5500
+```
+ 
+La primera vez pregunta si puede instalar `serve`: responde `y`.
+ 
+### Abrir y usar
+ 
+1. Abre `http://localhost:5500` en el navegador.
+2. Inicia sesión con un usuario de prueba (ver la sección "Usuarios de prueba"). Para probar crear, editar y eliminar, usa `admin@taller.com` / `Clave123*`.
+3. Documentación de la API: `http://localhost:3000/api-docs`.
+ 
+### Apagar todo
+ 
+- Detén el backend y el frontend con `Ctrl + C` en cada terminal.
+- Apaga la base de datos con `docker compose down` (desde `backend/`).
 
 ## Tabla de variables de entorno
 
@@ -94,27 +137,49 @@ Las órdenes de servicio (`ServiceOrder`) validan transiciones de estado permiti
 ## Estructura de carpetas
 
 ```text
-backend/
+.
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── backend/
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   ├── schema.prisma
+│   │   └── seed.ts
+│   ├── src/
+│   │   ├── controller/
+│   │   ├── data/
+│   │   ├── docs/
+│   │   ├── errors/
+│   │   ├── lib/
+│   │   ├── middlewares/
+│   │   ├── models/
+│   │   ├── repositories/
+│   │   ├── routes/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── app.ts
+│   │   └── index.ts
+│   ├── tests/
+│   │   ├── integration/
+│   │   ├── unit/
+│   │   ├── global-setup.ts
+│   │   ├── helpers.ts
+│   │   ├── setup-env.ts
+│   │   └── tsconfig.json
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── jest.config.js
+│   ├── package.json
+│   └── tsconfig.json
 ├── docs/
+│   ├── Evidencias/
+│   ├── postman/
+│   ├── swagger/
 │   └── codigos-de-error.md
-├── prisma/
-│   ├── migrations/
-│   └── seed.ts
-├── src/
-│   ├── controllers/
-│   ├── middlewares/
-│   ├── repositories/
-│   ├── routes/
-│   ├── schemas/
-│   ├── services/
-│   └── index.ts
-├── tests/
-│   ├── integration/
-│   ├── unit/
-│   ├── helpers.ts
-│   └── setup-env.js
-├── Dockerfile
-├── docker-compose.yml
-├── package.json
-└── tsconfig.json
+├── frontend/
+│   └── index.html
+├── .gitignore
+└── README.md
 ```
