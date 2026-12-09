@@ -27,7 +27,7 @@ export async function register({ name, email, password }: RegisterInput) {
   });
 }
 
-export async function loggin(email: string, password: string) {
+export async function login(email: string, password: string) {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await userRepository.findByEmail(normalizedEmail);
 
