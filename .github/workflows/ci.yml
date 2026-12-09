@@ -24,7 +24,7 @@ jobs:
         env:
           POSTGRES_USER: taller_mecanico
           POSTGRES_PASSWORD: ci_test_password
-          POSTGRES_DB: taller_mecanico_ci
+          POSTGRES_DB: taller_mecanico_ci_test
         ports:
           - 5432:5432
         options: >-
@@ -36,7 +36,8 @@ jobs:
     env:
       NODE_ENV: test
       PORT: "3000"
-      DATABASE_URL: postgresql://taller_mecanico:ci_test_password@localhost:5432/taller_mecanico_ci?schema=public
+      DATABASE_URL: postgresql://taller_mecanico:ci_test_password@localhost:5432/taller_mecanico_ci_test?schema=public
+      DATABASE_URL_TEST: postgresql://taller_mecanico:ci_test_password@localhost:5432/taller_mecanico_ci_test?schema=public
       JWT_SECRET: ci_super_secret_jwt_key_for_testing_only
 
     steps:
