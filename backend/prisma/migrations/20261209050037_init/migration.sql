@@ -62,10 +62,16 @@ CREATE UNIQUE INDEX "Mechanic_email_key" ON "Mechanic"("email");
 CREATE UNIQUE INDEX "Vehicle_plate_key" ON "Vehicle"("plate");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "ServiceOrder_vehicleId_key" ON "ServiceOrder"("vehicleId");
+CREATE INDEX "Vehicle_ownerName_idx" ON "Vehicle"("ownerName");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "ServiceOrder_mechanicId_key" ON "ServiceOrder"("mechanicId");
+CREATE INDEX "ServiceOrder_status_idx" ON "ServiceOrder"("status");
+
+-- CreateIndex
+CREATE INDEX "ServiceOrder_mechanicId_idx" ON "ServiceOrder"("mechanicId");
+
+-- CreateIndex
+CREATE INDEX "ServiceOrder_vehicleId_idx" ON "ServiceOrder"("vehicleId");
 
 -- AddForeignKey
 ALTER TABLE "Mechanic" ADD CONSTRAINT "Mechanic_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
