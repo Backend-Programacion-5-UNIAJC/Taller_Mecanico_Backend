@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-taller_mecanico}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taller123}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:-tallermeca123DB}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -27,8 +27,8 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${PORT:-3000}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-taller_mecanico}:${POSTGRES_PASSWORD:-taller123}@postgres:5432/${POSTGRES_DB:-tallermeca123DB}?schema=public
-      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-taller_mecanico}:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}@postgres:5432/${POSTGRES_DB:-tallermeca123DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env}
     ports:
       - "${PORT:-3000}:3000"
     command: >
