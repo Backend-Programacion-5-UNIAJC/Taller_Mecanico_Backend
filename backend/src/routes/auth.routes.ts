@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { register, login, me } from '../controller/auth.controller';
 import { requireAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
+import { loginLimiter } from '../middlewares/rate-limit.middleware';
 import { registerSchema, loginSchema } from '../schemas/auth.schema';
 
 const router = Router();
@@ -62,7 +63,7 @@ router.post('/register', validate(registerSchema), register);
  *       429:
  *         description: Demasiados intentos de inicio de sesión
  */
-router.post('/login', validate(loginSchema), login);
+router.post('/login', loginLimiter, validate(loginSchema), login);
 
 /**
  * @swagger

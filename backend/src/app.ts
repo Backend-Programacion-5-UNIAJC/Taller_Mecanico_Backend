@@ -1,10 +1,12 @@
 import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './docs/swagger';
 import { paginationQuerySchema } from './schemas/common.schema';
 import { validate } from './middlewares/validate.middleware';
-import { loginLimiter } from './middlewares/rate-limit.middleware';
 import { notFoundMiddleware, errorMiddleware } from './middlewares/error.middleware';
+import { allowedOrigins } from './lib/origins';
 
 import authRoutes from './routes/auth.routes';
 import mechanicRoutes from './routes/mechanic.routes';
@@ -13,7 +15,22 @@ import serviceOrderRoutes from './routes/serviceOrder.routes';
 
 const app = express();
 
-app.use(express.json());
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: allowedOrigins(),
+    exposedHeaders: ['X-Total-Count'],
+  })
+);
+app.use(express.json({ limit: '100kb' }));
+
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
 
 app.get('/', (_req, res) => {
   res.send('Servidor de Taller Mecanico funcionando correctamente');
@@ -27,8 +44,6 @@ app.get('/api-docs.json', (_req, res) => {
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Rate limit específico en inicio de sesión
-app.use('/auth/login', loginLimiter);
 app.use('/auth', authRoutes);
 
 // Validación de query (search, page, limit) en listados GET /
@@ -44,4 +59,5 @@ app.use('/serviceOrders', serviceOrderRoutes);
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
+export { app };
 export default app;
