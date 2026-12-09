@@ -1,4 +1,3 @@
-// src/schemas/serviceOrder.schema.ts
 import { z } from 'zod';
 
 const orderStatusEnum = z.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'], {

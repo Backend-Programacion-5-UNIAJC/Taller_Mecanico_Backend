@@ -9,7 +9,10 @@ export const createMechanicSchema = z.object({
     .string({ error: 'specialty es obligatoria' })
     .trim()
     .min(2, 'specialty debe tener al menos 2 caracteres'),
-  email: z.email('email no es valido'),
+  email: z
+    .email('email no es valido')
+    .trim()
+    .transform((val) => val.toLowerCase()),
   userId: z.coerce
     .number({ error: 'userId debe ser un numero' })
     .int('userId debe ser un entero')
