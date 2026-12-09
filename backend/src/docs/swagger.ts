@@ -48,11 +48,11 @@ const options: swaggerJsdoc.Options = {
               example: {
                 error: {
                   code: 'VALIDATION_ERROR',
-                  message: 'Datos de entrada inválidos',
+                  message: 'Datos de entrada invalidos',
                   details: [
                     {
-                      field: 'email',
-                      message: 'email no es valido',
+                      campo: 'email',
+                      mensaje: 'email no es valido',
                     },
                   ],
                 },
@@ -70,7 +70,7 @@ const options: swaggerJsdoc.Options = {
               example: {
                 error: {
                   code: 'TOKEN_MISSING',
-                  message: 'Se requiere un token de autenticación válido',
+                  message: 'Token no proporcionado',
                   details: null,
                 },
               },
@@ -87,7 +87,7 @@ const options: swaggerJsdoc.Options = {
               example: {
                 error: {
                   code: 'FORBIDDEN_ROLE',
-                  message: 'No tienes permisos para realizar esta acción',
+                  message: 'No tienes permisos para esta accion',
                   details: null,
                 },
               },
@@ -104,7 +104,7 @@ const options: swaggerJsdoc.Options = {
               example: {
                 error: {
                   code: 'NOT_FOUND',
-                  message: 'El recurso solicitado no existe',
+                  message: 'Registro no encontrado',
                   details: null,
                 },
               },
@@ -128,6 +128,22 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
+        TooManyRequests: {
+          description: 'Demasiadas solicitudes en un período de tiempo',
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/Error',
+              },
+              example: {
+                error: {
+                  code: 'TOO_MANY_LOGIN_ATTEMPTS',
+                  message: 'Demasiados intentos de inicio de sesion. Intenta de nuevo mas tarde',
+                },
+              },
+            },
+          },
+        },
       },
       schemas: {
         Error: {
@@ -144,7 +160,7 @@ const options: swaggerJsdoc.Options = {
                 },
                 message: {
                   type: 'string',
-                  example: 'Error de validación en la solicitud',
+                  example: 'Error de validacion en los datos enviados',
                 },
                 details: {
                   nullable: true,
@@ -210,7 +226,7 @@ const options: swaggerJsdoc.Options = {
             },
             role: {
               type: 'string',
-              enum: ['ADMIN', 'MECHANIC'],
+              enum: ['ADMIN', 'MECHANIC', 'CLIENT'],
               example: 'MECHANIC',
             },
           },
