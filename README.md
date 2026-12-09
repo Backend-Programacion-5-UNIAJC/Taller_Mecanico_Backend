@@ -1,107 +1,120 @@
-## Taller Mecánico API
+# Taller Mecánico — API REST Backend
 
-Dominio: Sistema backend para la gestión de un taller mecánico, permitiendo el registro de vehículos atendidos y la administración de mecánicos y órdenes de servicio.
+## Nombre del proyecto y qué problema resuelve
 
-## Requisitos
-- Node.js versión 20 o superior
+**Taller Mecánico — API REST Backend** es el servicio backend encargado de centralizar y controlar la operación de un taller mecánico (gestión de usuarios, mecánicos, vehículos y órdenes de servicio). Resuelve el desorden y los errores operativos al hacer cumplir reglas de negocio como transiciones válidas de estado en órdenes de servicio, control de propiedad sobre las órdenes asignadas, permisos por rol, prevención de condiciones de carrera mediante transacciones y respuestas de error estandarizadas.
 
-## Cómo correrlo
-1. Clonar el repositorio git clone https://github.com/Backend-Programacion-5-UNIAJC/Taller_Mecanico_Backend.git
-2. npm install
-3. npm run dev
-4. abrir http://localhost:3000
-
-## Equipo
+## Integrantes
 
 | Usuario de GitHub | Correo Institucional |
 | :--- | :--- |
 | **AlejandroCebM** | `alejandroceballos@estudiante.uniajc.edu.co` |
 | **Edward Fernandez** | `ejosephfernanez@estudiante.uniajc.edu.co` |
 
-## Matriz de permisos
 
-| Endpoint | Público (sin token) | CLIENT | MECHANIC | ADMIN |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET /serviceOrders` | Permitido | Permitido | Permitido | Permitido |
-| `GET /serviceOrders/mios` | Denegado (`401`) | Permitido (propias) | Permitido (asignadas) | Permitido (todas) |
-| `GET /serviceOrders/:id` | Permitido | Permitido | Permitido | Permitido |
-| `POST /serviceOrders` | Denegado (`401`) | Denegado (`403`) | Permitido | Permitido |
-| `PUT /serviceOrders/:id` | Denegado (`401`) | Denegado (`403`) | Solo dueño / asignado | Permitido |
-| `DELETE /servicEOrders/:id` | Denegado (`401`) | Denegado (`403`) | Solo dueño / asignado | Permitido |
-| `GET /mechanics` | Permitido | Permitido | Permitido | Permitido |
-| `GET /mechanics/:id` | Permitido | Permitido | Permitido | Permitido |
-| `POST /mechanics` | Denegado (`401`) | Denegado (`403`) | Denegado (`403`) | Permitido |
-| `PUT /mechanics/:id` | Denegado (`401`) | Denegado (`403`) | Denegado (`403`) | Permitido |
-| `DELETE /mechanics/:id` | Denegado (`401`) | Denegado (`403`) | Denegado (`403`) | Permitido |
+## URL Publica
+- GitHub: https://github.com/Backend-Programacion-5-UNIAJC/Taller_Mecanico_Backend.git
+- **Swagger UI:** disponible en [docs/swagger](docs/swagger/pagina.png) con los esquemas, respuestas y autenticación Bearer (candado) en las rutas protegidas.
+- **Catálogo de errores:** consulta [docs/codigos-de-error.md](docs/codigos-de-error.md) para revisar la estructura uniforme `{ "error": { "code", "message", "details" } }` y todos los códigos HTTP y de dominio. 
 
-## Catálogo de errores
+## Tecnologías principales:
+- TypeScript (modo estricto) y Node.js / Express
+- PostgreSQL y Prisma ORM (migraciones e índices/restricciones únicas)
+- Zod para validación de `body`, `params` y `query`
+- Autenticación JWT, hashing de contraseñas, Helmet, CORS y limitación de peticiones (*rate limiting*)
+- Jest y Supertest para pruebas unitarias y de integración
+- Swagger UI en `/api-docs` y Docker / Docker Compose
 
-Todas las respuestas de error de la API siguen una estructura JSON uniforme:
+## Cómo encenderlo 
 
-```json
-{
-  "error": {
-    "code": "CODIGO_ERROR",
-    "message": "Descripción legible del error"
-  }
-}
+```bash
+git clone <https://github.com/Backend-Programacion-5-UNIAJC/Taller_Mecanico_Backend.git>
+cd Taller_Mecanico_Backend/backend
+npm install
+cp .env.example .env
+npx prisma migrate deploy
+npm run seed
+npm run build
+npm run start:dev
 ```
 
-| HTTP | Code | Cuándo ocurre |
+## Tabla de variables de entorno
+
+| Variable | Obligatoria | Descripción | Ejemplo |
+| :--- | :--- | :--- | :--- |
+| `PORT` | No (por defecto `3000`) | Puerto HTTP donde escucha la API | `3000` |
+| `NODE_ENV` | Sí | Entorno de ejecución (`development`, `test`, `production`) | `development` |
+| `DATABASE_URL` | Sí | Cadena de conexión a PostgreSQL para la aplicación | `postgresql://usuario:clave@localhost:5432/taller_db?schema=public` |
+| `DATABASE_URL_TEST` | Sí (para pruebas) | Cadena de conexión a la base de datos independiente de pruebas | `postgresql://usuario:clave@localhost:5432/taller_db_test?schema=public` |
+| `JWT_SECRET` | Sí | Clave secreta para firmar y verificar tokens JWT | `clave-jwt-segura` |
+| `CORS_ORIGIN` | Sí | Origen o lista de orígenes permitidos para el frontend | `http://localhost:5173` |
+| `POSTGRES_USER` | Sí (en Docker) | Usuario de PostgreSQL leído desde `.env` | `taller_mecanico` |
+| `POSTGRES_PASSWORD` | Sí (en Docker) | Contraseña de PostgreSQL obligatoria en `.env` | `clave_segura_env` |
+| `POSTGRES_DB` | Sí (en Docker) | Nombre de la base de datos en PostgreSQL | `tallermeca123DB` |
+
+## Usuarios de prueba, uno por cada rol
+
+* **Rol `ADMIN`:** `admin@taller.com` / `Clave123*`
+* **Rol `MECHANIC`:** `mario.user@taller.com` / `Clave123*`
+* **Rol `CLIENT`:** `cliente@taller.com` / `Clave123*`
+
+## Cómo ejecutar las pruebas
+
+Asegúrate de tener configurada `DATABASE_URL_TEST` apuntando a una base de datos distinta a la de desarrollo (por ejemplo, terminada en `_test`):
+
+```bash
+npm test
+```
+## Tabla de rutas: método, ruta y quién puede usarla
+
+| Método | Ruta | Quién puede usarla |
 | :--- | :--- | :--- |
-| `400` | `VALIDATION_ERROR` | El `body` o el parámetro `:id` no cumplen el esquema de validación Zod. Incluye `details` con cada campo y su mensaje |
-| `400` | `INVALID_JSON` | El cuerpo (`body`) de la petición tiene un JSON mal formado |
-| `401` | `TOKEN_MISSING` | No se envió el header `Authorization: Bearer <token>` |
-| `401` | `TOKEN_INVALID` | El token JWT está vencido, alterado o tiene una firma inválida |
-| `401` | `INVALID_CREDENTIALS` | El email o la contraseña son incorrectos al iniciar sesión (mismo mensaje en ambos casos) |
-| `403` | `FORBIDDEN_ROLE` | El rol del usuario autenticado (`CLIENT`, `MECHANIC`, `ADMIN`) no tiene permisos para acceder a la ruta |
-| `403` | `NOT_SERVICE_ORDER_OWNER` | Un `MECHANIC` intenta actualizar o eliminar una orden de servicio que no tiene asignada |
-| `404` | `SERVICE_ORDER_NOT_FOUND` | La orden de servicio solicitada no existe |
-| `404` | `MECHANIC_NOT_FOUND` | El mecánico solicitado no existe |
-| `404` | `VEHICLE_NOT_FOUND` | El vehículo solicitado no existe |
-| `404` | `USER_NOT_FOUND` | El usuario solicitado no existe |
-| `404` | `NOT_FOUND` | Registro no encontrado en operaciones de Prisma (`P2025`) |
-| `404` | `ROUTE_NOT_FOUND` | La ruta o método HTTP solicitado no existe en la API |
-| `409` | `EMAIL_TAKEN` | Intento de registro con un correo electrónico que ya está en uso |
-| `409` | `DUPLICATE` | Intento de crear o actualizar un registro con un valor único repetido, como placa de vehículo o email de mecánico (Prisma `P2002`) |
-| `409` | `RELATION_CONFLICT` | Referencia a un registro relacionado que no existe (por ejemplo `vehicleId` o `mechanicId` inexistente) o intento de eliminar un registro del que dependen otros (Prisma `P2003`) |
-| `500` | `INTERNAL_ERROR` | Error inesperado del servidor. El campo `stack` solo se incluye en desarrollo (`NODE_ENV !== "production"`) |
-| `503` | `DATABASE_UNAVAILABLE` | La base de datos PostgreSQL no responde o no está disponible |
+| `GET` | `/health` | Público |
+| `GET` | `/api-docs` | Público |
+| `POST` | `/auth/register` | Público (asigna rol por defecto, sin permitir elegir rol) |
+| `POST` | `/auth/login` | Público (con límite de intentos) |
+| `GET` | `/auth/me` | Usuario autenticado (`ADMIN`, `MECHANIC`, `CLIENT`) |
+| `GET` | `/vehicles` | Usuario autenticado (`ADMIN`, `MECHANIC`, `CLIENT`) |
+| `GET` | `/vehicles/:id` | Usuario autenticado (`ADMIN`, `MECHANIC`, `CLIENT`) |
+| `POST` | `/vehicles` | Autenticado (`ADMIN`, `MECHANIC`) |
+| `PUT` | `/vehicles/:id` | Autenticado (`ADMIN`, `MECHANIC`) |
+| `DELETE` | `/vehicles/:id` | Autenticado (`ADMIN`) |
+| `GET` | `/mechanics` | Autenticado (`ADMIN`, `MECHANIC`) |
+| `GET` | `/serviceOrders` | Autenticado (`ADMIN`, `MECHANIC`) |
+| `GET` | `/serviceOrders/mios` | Autenticado (`MECHANIC` — órdenes asignadas al usuario) |
+| `GET` | `/serviceOrders/:id` | Autenticado (`ADMIN`, `MECHANIC`, o dueño/autorizado según regla) |
+| `POST` | `/serviceOrders` | Autenticado (`ADMIN`, `MECHANIC`) |
+| `PUT` | `/serviceOrders/:id` | Autenticado (`ADMIN` o `MECHANIC` asignado a la orden) |
+| `DELETE` | `/serviceOrders/:id` | Autenticado (`ADMIN` o `MECHANIC` asignado a la orden) |
 
-## Documentación de la API
+## La regla del negocio, en dos o tres líneas
 
-Con el servidor corriendo (`npm run dev`), la documentación interactiva está en **http://localhost:3000/api-docs** y el contrato en JSON en **/api-docs.json**.
+Las órdenes de servicio (`ServiceOrder`) validan transiciones de estado permitidas, bloquean modificaciones sobre órdenes ya cerradas y restringen la gestión a su mecánico asignado o administrador. Todo cambio de estado o actualización se ejecuta dentro de una transacción para evitar inconsistencias o choques concurrentes.
 
-### Cómo probar una ruta protegida
+## Estructura de carpetas
 
-1. `POST /auth/login` → **Try it out** → **Execute**, con el usuario de prueba del seed.
-2. Copiar el `token` de la respuesta (sin comillas).
-3. Botón **Authorize** → pegar solo el token → **Authorize**.
-4. Ejecutar cualquier ruta con candado.
-
-### Errores de la API
-
-| Código HTTP | `code` | Cuándo |
-|---|---|---|
-| 400 | `VALIDATION_ERROR` | El `body` o el parámetro `:id` no cumplen el esquema de validación Zod. Incluye `details` con cada campo y su mensaje |
-| 400 | `INVALID_JSON` | El cuerpo (`body`) de la petición tiene un JSON mal formado |
-| 401 | `TOKEN_MISSING` | No se envió el header `Authorization: Bearer <token>` |
-| 401 | `TOKEN_INVALID` | El token JWT está vencido, alterado o tiene una firma inválida |
-| 401 | `INVALID_CREDENTIALS` | El email o la contraseña son incorrectos al iniciar sesión (mismo mensaje en ambos casos) |
-| 403 | `FORBIDDEN_ROLE` | El rol del usuario autenticado (`CLIENT`, `MECHANIC`, `ADMIN`) no tiene permisos para acceder a la ruta |
-| 403 | `NOT_SERVICE_ORDER_OWNER` | Un `MECHANIC` intenta actualizar o eliminar una orden de servicio que no tiene asignada |
-| 404 | `SERVICE_ORDER_NOT_FOUND` | La orden de servicio solicitada no existe |
-| 404 | `MECHANIC_NOT_FOUND` | El mecánico solicitado no existe |
-| 404 | `VEHICLE_NOT_FOUND` | El vehículo solicitado no existe |
-| 404 | `USER_NOT_FOUND` | El usuario solicitado no existe |
-| 404 | `NOT_FOUND` | Registro no encontrado en operaciones de Prisma (`P2025`) |
-| 404 | `ROUTE_NOT_FOUND` | La ruta o método HTTP solicitado no existe en la API |
-| 409 | `EMAIL_TAKEN` | Intento de registro con un correo electrónico que ya está en uso |
-| 409 | `DUPLICATE` | Intento de crear o actualizar un registro con un valor único repetido, como placa de vehículo o email de mecánico (Prisma `P2002`) |
-| 409 | `RELATION_CONFLICT` | Referencia a un registro relacionado que no existe (por ejemplo `vehicleId` o `mechanicId` inexistente) o intento de eliminar un registro del que dependen otros (Prisma `P2003`) |
-| 500 | `INTERNAL_ERROR` | Error inesperado del servidor. El campo `stack` solo se incluye en desarrollo (`NODE_ENV !== "production"`) |
-| 503 | `DATABASE_UNAVAILABLE` | La base de datos PostgreSQL no responde o no está disponible |
-
-![Documentación](docs/swagger/pagina.png)
-![Documentación](docs/swagger/login_token.png)
-![Documentación](docs/swagger/ruta_protegida.png)
+```text
+backend/
+├── docs/
+│   └── codigos-de-error.md
+├── prisma/
+│   ├── migrations/
+│   └── seed.ts
+├── src/
+│   ├── controllers/
+│   ├── middlewares/
+│   ├── repositories/
+│   ├── routes/
+│   ├── schemas/
+│   ├── services/
+│   └── index.ts
+├── tests/
+│   ├── integration/
+│   ├── unit/
+│   ├── helpers.ts
+│   └── setup-env.js
+├── Dockerfile
+├── docker-compose.yml
+├── package.json
+└── tsconfig.json
+```
