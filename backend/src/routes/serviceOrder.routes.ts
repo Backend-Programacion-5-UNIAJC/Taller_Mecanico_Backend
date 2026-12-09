@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  getallServiceOrders,
+  getAllServiceOrders,
   getServiceOrderById,
   createServiceOrder,
   updateServiceOrder,
@@ -10,7 +10,8 @@ import {
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParamSchema } from '../schemas/common.schema';
-import {createServiceOrderSchema,updateServiceOrderSchema,} from '../schemas/serviceOrder.schema';
+import { createServiceOrderSchema, updateServiceOrderSchema } from '../schemas/serviceOrder.schema';
+import { paginationQuerySchema } from '../schemas/common.schema';
 
 const router = Router();
 const id = validate(idParamSchema, 'params');
@@ -22,22 +23,48 @@ const id = validate(idParamSchema, 'params');
  *     tags:
  *       - ServiceOrders
  *     summary: Listar todas las órdenes de servicio
- *     description: Obtiene el listado general de órdenes de servicio. Requiere token JWT válido.
+ *     description: Obtiene el listado paginado general de órdenes de servicio con soporte de búsqueda y cabecera X-Total-Count. Requiere token JWT válido.
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Filtra por descripción, placa, propietario o mecánico
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 20
  *     responses:
  *       200:
  *         description: Lista de órdenes de servicio
+ *         headers:
+ *           X-Total-Count:
+ *             schema:
+ *               type: integer
+ *             description: Total de registros que coinciden con el filtro
  *         content:
  *           application/json:
  *             schema:
  *               type: array
  *               items:
  *                 $ref: '#/components/schemas/ServiceOrder'
+ *       400:
+ *         $ref: '#/components/responses/ValidationError'
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-router.get('/', requireAuth, getallServiceOrders);
+router.get('/', requireAuth, validate(paginationQuerySchema, 'query'), getAllServiceOrders);
 
 /**
  * @swagger
@@ -123,7 +150,7 @@ router.get('/:id', requireAuth, id, getServiceOrderById);
  *       409:
  *         $ref: '#/components/responses/Conflict'
  */
-router.post('/',requireAuth,requireRole('ADMIN', 'MECHANIC'),validate(createServiceOrderSchema),createServiceOrder);
+router.post('/', requireAuth, requireRole('ADMIN', 'MECHANIC'), validate(createServiceOrderSchema), createServiceOrder);
 
 /**
  * @swagger
@@ -132,7 +159,7 @@ router.post('/',requireAuth,requireRole('ADMIN', 'MECHANIC'),validate(createServ
  *     tags:
  *       - ServiceOrders
  *     summary: Actualizar una orden de servicio existente
- *     description: Actualiza datos o estado de una orden. Requiere rol ADMIN o MECHANIC (si el mecánico no es propietario, responde 403).
+ *     description: Actualiza datos o estado de una orden. Requiere rol ADMIN o MECHANIC (si el mecánico no es propietario, responde 403; si la orden está cerrada o la transición no es válida, responde 409).
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -161,7 +188,7 @@ router.post('/',requireAuth,requireRole('ADMIN', 'MECHANIC'),validate(createServ
  *       409:
  *         $ref: '#/components/responses/Conflict'
  */
-router.put('/:id',requireAuth,requireRole('ADMIN', 'MECHANIC'),id,validate(updateServiceOrderSchema),updateServiceOrder);
+router.put('/:id', requireAuth, requireRole('ADMIN', 'MECHANIC'), id, validate(updateServiceOrderSchema), updateServiceOrder);
 
 /**
  * @swagger
@@ -176,12 +203,8 @@ router.put('/:id',requireAuth,requireRole('ADMIN', 'MECHANIC'),id,validate(updat
  *     parameters:
  *       - $ref: '#/components/parameters/IdParam'
  *     responses:
- *       200:
+ *       204:
  *         description: Orden eliminada correctamente
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ServiceOrder'
  *       400:
  *         $ref: '#/components/responses/ValidationError'
  *       401:

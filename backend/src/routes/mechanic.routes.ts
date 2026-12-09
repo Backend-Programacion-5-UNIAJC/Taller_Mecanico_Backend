@@ -13,6 +13,7 @@ import {
   createMechanicSchema,
   updateMechanicSchema,
 } from '../schemas/mechanic.schema';
+import { paginationQuerySchema } from '../schemas/common.schema';
 
 const router = Router();
 const id = validate(idParamSchema, 'params');
@@ -24,18 +25,44 @@ const id = validate(idParamSchema, 'params');
  *     tags:
  *       - Mechanics
  *     summary: Listar mecánicos del taller
- *     description: Obtiene el listado de mecánicos registrados.
+ *     description: Obtiene el listado paginado de mecánicos registrados con soporte de búsqueda y cabecera X-Total-Count.
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Filtra por nombre, especialidad o correo
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 20
  *     responses:
  *       200:
  *         description: Lista de mecánicos
+ *         headers:
+ *           X-Total-Count:
+ *             schema:
+ *               type: integer
+ *             description: Total de registros que coinciden con el filtro
  *         content:
  *           application/json:
  *             schema:
  *               type: array
  *               items:
  *                 $ref: '#/components/schemas/Mechanic'
+ *       400:
+ *         $ref: '#/components/responses/ValidationError'
  */
-router.get('/', getAllMechanics);
+router.get('/', validate(paginationQuerySchema, 'query'), getAllMechanics);
 
 /**
  * @swagger
@@ -93,7 +120,7 @@ router.get('/:id', id, getMechanicById);
  *       409:
  *         $ref: '#/components/responses/Conflict'
  */
-router.post('/',requireAuth,requireRole('ADMIN'),validate(createMechanicSchema),createMechanic);
+router.post('/', requireAuth, requireRole('ADMIN'), validate(createMechanicSchema), createMechanic);
 
 /**
  * @swagger
@@ -131,7 +158,7 @@ router.post('/',requireAuth,requireRole('ADMIN'),validate(createMechanicSchema),
  *       409:
  *         $ref: '#/components/responses/Conflict'
  */
-router.put('/:id',requireAuth,requireRole('ADMIN'),id,validate(updateMechanicSchema),updateMechanic);
+router.put('/:id', requireAuth, requireRole('ADMIN'), id, validate(updateMechanicSchema), updateMechanic);
 
 /**
  * @swagger
@@ -146,12 +173,8 @@ router.put('/:id',requireAuth,requireRole('ADMIN'),id,validate(updateMechanicSch
  *     parameters:
  *       - $ref: '#/components/parameters/IdParam'
  *     responses:
- *       200:
+ *       204:
  *         description: Mecánico eliminado correctamente
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Mechanic'
  *       400:
  *         $ref: '#/components/responses/ValidationError'
  *       401:

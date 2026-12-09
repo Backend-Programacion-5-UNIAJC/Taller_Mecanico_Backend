@@ -59,6 +59,8 @@ router.post('/register', validate(registerSchema), register);
  *         $ref: '#/components/responses/ValidationError'
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
+ *       429:
+ *         description: Demasiados intentos de inicio de sesión
  */
 router.post('/login', validate(loginSchema), login);
 

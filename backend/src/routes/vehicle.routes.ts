@@ -9,8 +9,11 @@ import {
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParamSchema } from '../schemas/common.schema';
-import {createVehicleSchema,updateVehicleSchema,
+import {
+  createVehicleSchema,
+  updateVehicleSchema,
 } from '../schemas/vehicle.schema';
+import { paginationQuerySchema } from '../schemas/common.schema';
 
 const router = Router();
 const id = validate(idParamSchema, 'params');
@@ -22,18 +25,44 @@ const id = validate(idParamSchema, 'params');
  *     tags:
  *       - Vehicles
  *     summary: Listar vehículos registrados
- *     description: Obtiene el listado de vehículos registrados en el taller.
+ *     description: Obtiene el listado paginado de vehículos registrados en el taller con soporte de búsqueda y cabecera X-Total-Count.
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Filtra por placa, marca, modelo o propietario
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 20
  *     responses:
  *       200:
  *         description: Lista de vehículos
+ *         headers:
+ *           X-Total-Count:
+ *             schema:
+ *               type: integer
+ *             description: Total de registros que coinciden con el filtro
  *         content:
  *           application/json:
  *             schema:
  *               type: array
  *               items:
  *                 $ref: '#/components/schemas/Vehicle'
+ *       400:
+ *         $ref: '#/components/responses/ValidationError'
  */
-router.get('/', getAllVehicles);
+router.get('/', validate(paginationQuerySchema, 'query'), getAllVehicles);
 
 /**
  * @swagger
@@ -91,7 +120,7 @@ router.get('/:id', id, getVehicleById);
  *       409:
  *         $ref: '#/components/responses/Conflict'
  */
-router.post('/',requireAuth,requireRole('ADMIN', 'MECHANIC'),validate(createVehicleSchema),createVehicle);
+router.post('/', requireAuth, requireRole('ADMIN', 'MECHANIC'), validate(createVehicleSchema), createVehicle);
 
 /**
  * @swagger
@@ -129,7 +158,7 @@ router.post('/',requireAuth,requireRole('ADMIN', 'MECHANIC'),validate(createVehi
  *       409:
  *         $ref: '#/components/responses/Conflict'
  */
-router.put('/:id',requireAuth,requireRole('ADMIN', 'MECHANIC'),id,validate(updateVehicleSchema),updateVehicle);
+router.put('/:id', requireAuth, requireRole('ADMIN', 'MECHANIC'), id, validate(updateVehicleSchema), updateVehicle);
 
 /**
  * @swagger
@@ -144,12 +173,8 @@ router.put('/:id',requireAuth,requireRole('ADMIN', 'MECHANIC'),id,validate(updat
  *     parameters:
  *       - $ref: '#/components/parameters/IdParam'
  *     responses:
- *       200:
+ *       204:
  *         description: Vehículo eliminado correctamente
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Vehicle'
  *       400:
  *         $ref: '#/components/responses/ValidationError'
  *       401:
