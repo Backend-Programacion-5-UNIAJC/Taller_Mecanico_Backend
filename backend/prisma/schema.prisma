@@ -45,6 +45,8 @@ model Vehicle {
     model           String
     ownerName       String
     serviceOrders   ServiceOrder[]
+
+    @@index([ownerName])
 }
 
 model ServiceOrder {
@@ -56,4 +58,8 @@ model ServiceOrder {
     description String
     fecha       DateTime    @default(now())
     status      OrderStatus @default(PENDING)
+
+    @@index([status])
+    @@index([mechanicId])
+    @@index([vehicleId])
 }
